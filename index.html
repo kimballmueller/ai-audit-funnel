@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your AI Readiness Audit</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: #f5f5f7;
+            color: #1d1d1f;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { max-width: 680px; margin: 0 auto; padding: 60px 24px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.5px; color: #86868b; text-transform: uppercase; margin-bottom: 16px; }
+        .header h1 { font-size: 38px; font-weight: 700; line-height: 1.1; letter-spacing: -0.5px; margin-bottom: 12px; }
+        .header p { font-size: 18px; color: #86868b; }
+        .biz-name { color: #1d1d1f; font-weight: 600; }
+        .score-section { text-align: center; margin-bottom: 32px; }
+        .score-circle { width: 150px; height: 150px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+        .score-inner { width: 124px; height: 124px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .score-num { font-size: 44px; font-weight: 700; letter-spacing: -2px; }
+        .score-denom { font-size: 15px; font-weight: 500; color: #a1a1a6; }
+        .score-label { font-size: 15px; font-weight: 600; }
+        .blurred { filter: blur(7px); user-select: none; pointer-events: none; }
+        .teaser-card { background: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 10px; border: 1px solid #e8e8ed; }
+        .teaser-text { font-size: 14px; line-height: 1.5; color: #1d1d1f; }
+        .lock-row { text-align: center; margin: 20px 0 28px; font-size: 14px; color: #86868b; }
+        .lock-row span { font-size: 24px; margin-right: 8px; }
+        .form-card { background: #fff; border-radius: 24px; padding: 44px; box-shadow: 0 4px 32px rgba(0,0,0,0.06); margin-bottom: 24px; }
+        .form-card h2 { font-size: 24px; font-weight: 600; text-align: center; margin-bottom: 6px; }
+        .form-subtitle { font-size: 15px; color: #86868b; text-align: center; margin-bottom: 28px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+        .form-group input { width: 100%; padding: 15px; font-size: 16px; border: 1px solid #d2d2d7; border-radius: 12px; background: #fbfbfd; color: #1d1d1f; font-family: inherit; outline: none; transition: all 0.2s; }
+        .form-group input:focus { border-color: #34c759; box-shadow: 0 0 0 4px rgba(52,199,89,0.15); background: #fff; }
+        .form-group input::placeholder { color: #a1a1a6; }
+        .submit-btn { width: 100%; padding: 17px; font-size: 17px; font-weight: 600; color: #fff; background: #34c759; border: none; border-radius: 12px; cursor: pointer; font-family: inherit; transition: all 0.15s; margin-top: 6px; }
+        .submit-btn:hover { background: #2db84e; transform: scale(1.01); }
+        .submit-btn:active { transform: scale(0.99); }
+        .trust-row { display: flex; justify-content: center; gap: 20px; margin-top: 18px; font-size: 12px; color: #86868b; }
+        .results { display: none; }
+        .results.visible { display: block; }
+        .section-title { font-size: 20px; font-weight: 600; margin: 28px 0 14px; }
+        .finding-card { background: #f5f5f7; border-radius: 14px; padding: 16px 20px; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 12px; }
+        .finding-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+        .finding-text { font-size: 14px; line-height: 1.5; }
+        .rec-card { border: 1px solid #e8e8ed; border-radius: 14px; padding: 20px; margin-bottom: 10px; }
+        .rec-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+        .rec-desc { font-size: 14px; line-height: 1.5; color: #86868b; margin-bottom: 8px; }
+        .rec-impact { font-size: 13px; font-weight: 500; color: #34c759; }
+        .cta-card { background: #1d1d1f; border-radius: 20px; padding: 40px; text-align: center; margin-top: 28px; }
+        .cta-card h3 { font-size: 22px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+        .cta-card p { font-size: 15px; color: #a1a1a6; margin-bottom: 24px; }
+        .cta-btn { display: inline-block; padding: 16px 40px; font-size: 16px; font-weight: 600; color: #1d1d1f; background: #fff; border-radius: 980px; text-decoration: none; transition: transform 0.15s; }
+        .cta-btn:hover { transform: scale(1.03); }
+        .footer { text-align: center; font-size: 12px; color: #a1a1a6; margin-top: 36px; line-height: 1.6; }
+        .success-msg { display: none; text-align: center; padding: 20px; background: #e8f5e9; border-radius: 12px; margin-bottom: 20px; color: #2e7d32; font-weight: 500; }
+        @media (max-width: 600px) {
+            .container { padding: 32px 16px; }
+            .header h1 { font-size: 30px; }
+            .form-card { padding: 28px 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="eyebrow">AI Readiness Audit</div>
+        <h1>Your AI Audit</h1>
+        <p>Personalized for <span class="biz-name" id="bizName">your business</span></p>
+    </div>
+    <div class="score-section">
+        <div class="score-circle" id="scoreCircle" style="background: conic-gradient(#34c759 60%, #e8e8ed 0);">
+            <div class="score-inner">
+                <span class="score-num blurred" id="scoreNum">60</span>
+                <span class="score-denom blurred">/100</span>
+            </div>
+        </div>
+        <div class="score-label" id="scoreLabel" style="color: #34c759;">High Potential</div>
+    </div>
+    <div id="teaserSection">
+        <div class="teaser-card"><div class="teaser-text blurred" id="teaser1">Loading...</div></div>
+        <div class="teaser-card"><div class="teaser-text blurred" id="teaser2">Loading...</div></div>
+        <div class="teaser-card"><div class="teaser-text blurred" id="teaser3">Loading...</div></div>
+        <div class="teaser-card"><div class="teaser-text blurred" id="teaser4">Loading...</div></div>
+        <div class="lock-row"><span>🔒</span><span>Enter your info below to reveal your complete audit</span></div>
+    </div>
+    <div id="formSection" class="form-card">
+        <div id="successMsg" class="success-msg">✅ Got it! Reveal your results below.</div>
+        <h2>Get Your Full Audit</h2>
+        <p class="form-subtitle">Enter your email and phone to unlock your complete AI audit</p>
+        <form id="leadForm" action="https://formspree.io/f/xpwzgkqr" method="POST">
+            <input type="hidden" name="business_name" id="formBizName" value="">
+            <input type="hidden" name="industry" id="formIndustry" value="">
+            <input type="hidden" name="score" id="formScore" value="">
+            <input type="hidden" name="_subject" id="formSubject" value="New AI Audit Lead">
+            <div class="form-group">
+                <label>First Name</label>
+                <input type="text" name="first_name" placeholder="John" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="john@company.com" required>
+            </div>
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" name="phone" placeholder="(801) 555-0123" required>
+            </div>
+            <button type="submit" class="submit-btn">Reveal My Full Audit →</button>
+        </form>
+        <div class="trust-row"><span>🔒 Private</span><span>✓ No spam</span><span>✉ Instant delivery</span></div>
+    </div>
+    <div id="resultsSection" class="results">
+        <div class="score-section">
+            <div class="score-circle" id="resultScoreCircle" style="background: conic-gradient(#34c759 60%, #e8e8ed 0);">
+                <div class="score-inner">
+                    <span class="score-num" id="resultScoreNum">60</span>
+                    <span class="score-denom">/100</span>
+                </div>
+            </div>
+            <div class="score-label" id="resultScoreLabel" style="color: #34c759;">High Potential</div>
+        </div>
+        <h3 class="section-title">What We Found</h3>
+        <div id="findingsContainer"></div>
+        <h3 class="section-title">Recommended AI Solutions</h3>
+        <div id="recsContainer"></div>
+        <div class="cta-card">
+            <h3>Ready to Get Started?</h3>
+            <p>Book a free 15-minute AI strategy call — no pitch, just value.</p>
+            <a href="https://calendly.com" class="cta-btn" id="calendlyBtn" target="_blank">Book Your Free Call →</a>
+        </div>
+    </div>
+    <div class="footer">
+        <p>Generated by Your AI Agency · hello@youraiagency.com</p>
+    </div>
+</div>
+<script>
+function getParam(name) { return new URLSearchParams(window.location.search).get(name) || ''; }
+
+const DEFAULT_DATA = {
+    'real estate': {
+        findings: [
+            'High automation potential — real estate has many AI-applicable workflows',
+            'AI lead qualification can convert 2x more leads without hiring',
+            'Property listing descriptions generated 5x faster with AI',
+            'AI-powered follow-up ensures no lead falls through the cracks',
+        ],
+        recs: [
+            { title: '🏠 AI Lead Qualification & Follow-up', desc: 'AI automatically scores incoming leads, sends personalized follow-ups, and nurtures cold leads.', impact: 'Convert 2x more leads' },
+            { title: '📝 AI Property Description Generator', desc: 'Generate compelling, SEO-optimized property listings in seconds.', impact: 'List properties 5x faster' },
+        ],
+    },
+    'law firm': {
+        findings: [
+            'High automation potential — law firms have document-heavy workflows',
+            'AI document review can cut review time by 70%',
+            'Client intake automation saves 10+ hours/week',
+            'AI legal research is 5x faster than manual research',
+        ],
+        recs: [
+            { title: '⚖️ AI Legal Document Review', desc: 'AI reviews contracts, identifies risks, and suggests changes in minutes.', impact: 'Cut document review time by 70%' },
+            { title: '📋 AI Client Intake Automation', desc: 'AI handles new client questionnaires, conflict checks, and initial case assessments.', impact: 'Save 10+ hours/week on intake' },
+        ],
+    },
+    'insurance': {
+        findings: [
+            'Claims processing is ideal for AI automation',
+            'AI can pre-process claims and extract data in seconds',
+            'Customer service chatbots handle 80% of routine inquiries',
+            'Policy comparison and recommendations powered by AI',
+        ],
+        recs: [
+            { title: '🛡️ AI Claims Processing Assistant', desc: 'AI pre-processes claims, extracts data from documents, and flags anomalies.', impact: 'Process claims 3x faster' },
+            { title: '💬 AI Customer Service Chatbot', desc: 'Handle policy questions, claims status, and coverage inquiries 24/7.', impact: 'Reduce call volume by 60%' },
+        ],
+    },
+    'accounting': {
+        findings: [
+            'Bookkeeping automation saves 15+ hours/month',
+            'AI categorizes transactions with 99% accuracy',
+            'Financial report generation in minutes, not hours',
+            'Tax preparation assistance reduces errors by 80%',
+        ],
+        recs: [
+            { title: '📊 AI Bookkeeping & Reconciliation', desc: 'AI categorizes transactions, reconciles accounts, and generates reports.', impact: 'Save 15+ hours/month' },
+            { title: '📈 AI Financial Reporting', desc: 'Generate client-ready financial reports and insights in minutes.', impact: 'Deliver reports 5x faster' },
+        ],
+    },
+    'dental': {
+        findings: [
+            'AI appointment scheduling reduces no-shows by 40%',
+            'Patient intake forms automated with AI',
+            'Treatment plan explanations generated instantly',
+            'Review response automation saves hours per week',
+        ],
+        recs: [
+            { title: '🏥 AI Appointment Scheduling & Reminders', desc: 'AI handles booking, sends smart reminders, and reduces no-shows.', impact: 'Reduce no-shows by 40%' },
+            { title: '📋 AI Patient Intake Forms', desc: 'Digital intake forms that pre-populate and validate patient information.', impact: 'Save 30 min per new patient' },
+        ],
+    },
+    'medical': {
+        findings: [
+            'Patient communication automated 24/7',
+            'AI handles appointment booking and reminders',
+            'Medical documentation assistance saves physician time',
+            'Patient follow-up sequences improve outcomes',
+        ],
+        recs: [
+            { title: '🏥 AI Patient Communication', desc: 'AI handles appointment booking, sends reminders, and answers questions 24/7.', impact: 'Reduce front desk calls by 50%' },
+            { title: '📝 AI Medical Documentation', desc: 'AI assists with clinical notes, coding, and documentation.', impact: 'Save 2+ hours/day' },
+        ],
+    },
+    'marketing agency': {
+        findings: [
+            'AI campaign optimization improves ROAS by 30-50%',
+            'Content generation 3x faster with AI',
+            'A/B testing at scale with AI-powered tools',
+            'Client reporting automated and personalized',
+        ],
+        recs: [
+            { title: '📈 AI Campaign Optimization', desc: 'AI optimizes ad spend, A/B tests copy, and finds high-converting segments.', impact: 'Improve ROAS by 30-50%' },
+            { title: '✍️ AI Content Generation', desc: 'Generate blog posts, social media content, and ad copy at scale.', impact: '3x content output at 1/3 the cost' },
+        ],
+    },
+    'ecommerce': {
+        findings: [
+            'AI product recommendations increase AOV by 20-35%',
+            'Customer service chatbots handle inquiries 24/7',
+            'Inventory forecasting with AI reduces stockouts',
+            'Personalized email campaigns drive 2x more revenue',
+        ],
+        recs: [
+            { title: '🛒 AI Product Recommendations', desc: 'AI analyzes behavior to show personalized product recommendations.', impact: 'Increase AOV by 20-35%' },
+            { title: '💬 AI Customer Service', desc: 'AI chatbot handles order tracking, returns, and product questions 24/7.', impact: 'Reduce support tickets by 60%' },
+        ],
+    },
+    'property management': {
+        findings: [
+            'Tenant communication is ideal for AI automation',
+            'Maintenance requests handled 24/7 by AI',
+            'Lease management and renewals automated',
+            'Rent collection reminders reduce late payments',
+        ],
+        recs: [
+            { title: '🏢 AI Tenant Communication', desc: 'AI handles maintenance requests, lease questions, and rent reminders.', impact: 'Cut communication time by 60%' },
+            { title: '📋 AI Lease Management', desc: 'AI manages lease renewals, document generation, and compliance.', impact: 'Reduce admin time by 50%' },
+        ],
+    },
+    'financial advisor': {
+        findings: [
+            'Client reporting takes hours — AI does it in minutes',
+            'Portfolio analysis and rebalancing with AI',
+            'Client communication personalized at scale',
+            'Compliance documentation automated',
+        ],
+        recs: [
+            { title: '💰 AI Client Reporting & Analysis', desc: 'AI generates personalized client reports and analyzes portfolio performance.', impact: 'Better insights in half the time' },
+            { title: '📊 AI Portfolio Rebalancing', desc: 'AI monitors and suggests portfolio rebalancing based on goals and market conditions.', impact: 'Improve returns by 1-2%' },
+        ],
+    },
+    'auto dealership': {
+        findings: [
+            'Lead follow-up is the #1 lost revenue source',
+            'AI follows up with every lead within 5 minutes',
+            'Inventory management optimized with AI',
+            'Customer reviews and reputation managed by AI',
+        ],
+        recs: [
+            { title: '🚗 AI Lead Follow-up for Sales', desc: 'AI follows up with every lead within 5 minutes with personalized messages.', impact: 'Never lose a lead again' },
+            { title: '📊 AI Inventory Management', desc: 'AI analyzes market data to optimize inventory and pricing.', impact: 'Reduce days on lot by 20%' },
+        ],
+    },
+    'restaurant': {
+        findings: [
+            'Online ordering and reservations handled by AI',
+            'Customer reviews need constant attention',
+            'Staff scheduling optimized with AI',
+            'Menu pricing and promotions data-driven',
+        ],
+        recs: [
+            { title: '🍽️ AI Ordering & Reservation System', desc: 'AI handles online orders, manages reservations, and sends personalized offers.', impact: 'Increase repeat orders by 25%' },
+            { title: '⭐ AI Review Management', desc: 'AI monitors and responds to reviews across all platforms.', impact: 'Improve rating by 0.5 stars' },
+        ],
+    },
+    'chiropractor': {
+        findings: [
+            'Patient intake and follow-up is time-consuming',
+            'Appointment no-shows cost thousands monthly',
+            'Treatment plan communication can be automated',
+            'Online reputation needs constant attention',
+        ],
+        recs: [
+            { title: '🦴 AI Patient Intake & Follow-up', desc: 'AI handles intake forms, appointment reminders, and treatment follow-ups.', impact: 'Increase patient retention by 30%' },
+            { title: '📅 AI Scheduling Optimization', desc: 'AI optimizes appointment scheduling to reduce gaps and no-shows.', impact: 'Reduce no-shows by 35%' },
+        ],
+    },
+    'veterinarian': {
+        findings: [
+            'Pet owner communication is constant and repetitive',
+            'Vaccination and appointment reminders automated',
+            'Online booking reduces phone calls',
+            'Pet care tips and follow-ups at scale',
+        ],
+        recs: [
+            { title: '🐾 AI Pet Owner Communication', desc: 'AI sends vaccination reminders, appointment confirmations, and pet care tips.', impact: 'Reduce missed appointments by 35%' },
+            { title: '📋 AI Patient Records', desc: 'AI assists with medical records, treatment notes, and billing codes.', impact: 'Save 1+ hour/day on documentation' },
+        ],
+    },
+    'consulting': {
+        findings: [
+            'Proposal writing takes hours — AI drafts in minutes',
+            'Client research and briefing automated',
+            'Project management streamlined with AI',
+            'Knowledge management and reuse at scale',
+        ],
+        recs: [
+            { title: '💼 AI Proposal & Research Assistant', desc: 'AI drafts proposals, researches clients, and prepares meeting briefs.', impact: 'Win more bids with less prep time' },
+            { title: '📊 AI Project Management', desc: 'AI tracks project progress, identifies risks, and automates status updates.', impact: 'Deliver projects 20% faster' },
+        ],
+    },
+    'retail': {
+        findings: [
+            'Inventory management is complex and time-consuming',
+            'Customer service inquiries repeat constantly',
+            'Pricing optimization needs constant attention',
+            'Staff scheduling is a weekly headache',
+        ],
+        recs: [
+            { title: '🛒 AI Inventory & Demand Forecasting', desc: 'AI predicts demand, optimizes inventory, and reduces stockouts.', impact: 'Reduce inventory costs by 15%' },
+            { title: '💬 AI Customer Service', desc: 'AI chatbot handles common questions, returns, and order tracking.', impact: 'Reduce support tickets by 50%' },
+        ],
+    },
+};
+
+function getScoreColor(s) { return s >= 60 ? '#34c759' : s >= 40 ? '#ff9500' : '#ff3b30'; }
+function getScoreLabel(s) { return s >= 80 ? 'Excellent Potential' : s >= 60 ? 'High Potential' : s >= 40 ? 'Moderate Potential' : 'Getting Started'; }
+
+function init() {
+    const bizName = decodeURIComponent(getParam('biz') || 'Your Business');
+    const score = parseInt(getParam('score')) || 60;
+    const industry = decodeURIComponent(getParam('industry') || 'business').toLowerCase();
+    const color = getScoreColor(score);
+
+    const data = DEFAULT_DATA[industry] || DEFAULT_DATA['consulting'];
+
+    document.getElementById('bizName').textContent = bizName;
+    document.getElementById('scoreNum').textContent = score;
+    document.getElementById('scoreLabel').textContent = getScoreLabel(score);
+    document.getElementById('scoreLabel').style.color = color;
+    document.getElementById('scoreCircle').style.background = `conic-gradient(${color} ${score}%, #e8e8ed 0)`;
+
+    for (let i = 0; i < 4; i++) {
+        const el = document.getElementById('teaser' + (i+1));
+        if (el && data.findings[i]) el.textContent = data.findings[i];
+    }
+
+    document.getElementById('formBizName').value = bizName;
+    document.getElementById('formIndustry').value = industry;
+    document.getElementById('formScore').value = score;
+    document.getElementById('formSubject').value = `AI Audit Lead: ${bizName} (${score}/100)`;
+
+    window._data = { score, color, findings: data.findings, recs: data.recs };
+
+    if (getParam('unlocked') === 'true') showResults();
+}
+
+function showResults() {
+    document.getElementById('teaserSection').style.display = 'none';
+    document.getElementById('formSection').style.display = 'none';
+    const d = window._data;
+    document.getElementById('resultScoreNum').textContent = d.score;
+    document.getElementById('resultScoreLabel').textContent = getScoreLabel(d.score);
+    document.getElementById('resultScoreLabel').style.color = d.color;
+    document.getElementById('resultScoreCircle').style.background = `conic-gradient(${d.color} ${d.score}%, #e8e8ed 0)`;
+    const icons = ['⚡','🔍','🚀','💡'];
+    const colors = ['#e8f5e9','#e3f2fd','#fff3e0','#f3e5f5'];
+    document.getElementById('findingsContainer').innerHTML = d.findings.map((f,i) =>
+        `<div class="finding-card"><div class="finding-icon" style="background:${colors[i%4]}">${icons[i%4]}</div><div class="finding-text">${f}</div></div>`
+    ).join('');
+    document.getElementById('recsContainer').innerHTML = d.recs.map(r =>
+        `<div class="rec-card"><div class="rec-title">${r.title}</div><div class="rec-desc">${r.desc}</div><div class="rec-impact">💡 ${r.impact}</div></div>`
+    ).join('');
+    document.getElementById('resultsSection').classList.add('visible');
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.getElementById('leadForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const form = this;
+    const btn = form.querySelector('.submit-btn');
+    btn.textContent = 'Sending...';
+    btn.style.opacity = '0.7';
+    fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
+    .then(() => {
+        document.getElementById('successMsg').style.display = 'block';
+        btn.textContent = 'Sent!';
+        btn.style.background = '#34c759';
+        setTimeout(showResults, 1500);
+    })
+    .catch(() => {
+        btn.textContent = 'Try Again';
+        btn.style.opacity = '1';
+    });
+});
+
+init();
+</script>
+</body>
+</html>
